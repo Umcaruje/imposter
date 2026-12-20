@@ -5,246 +5,148 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Imposter</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <style>
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{
-  --bg:#07080d;--surface:#0f1018;--surface2:#161820;
-  --red:#ff3b5c;--cyan:#27f5c0;--yellow:#ffd060;
-  --text:#eeeef5;--muted:#4a4b65;--border:#1f2035;--radius:12px;
-}
-body{background:var(--bg);color:var(--text);font-family:'DM Mono',monospace;
-  min-height:100dvh;display:flex;flex-direction:column;align-items:center;
-  padding:24px 16px 40px;overflow-x:hidden;}
-body::after{content:'';position:fixed;inset:0;
-  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
-  pointer-events:none;z-index:999;opacity:.6;}
-.glow-r{position:fixed;width:500px;height:500px;border-radius:50%;
-  background:radial-gradient(circle,rgba(255,59,92,.13) 0%,transparent 70%);
-  top:-150px;left:-100px;pointer-events:none;}
-.glow-c{position:fixed;width:400px;height:400px;border-radius:50%;
-  background:radial-gradient(circle,rgba(39,245,192,.08) 0%,transparent 70%);
-  bottom:-100px;right:-80px;pointer-events:none;}
-.wrap{width:100%;max-width:480px;position:relative;z-index:1;}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{color-scheme:dark;--bg:#121116;--panel:#201f26;--border:#38363e;--text:#fff5e2;--muted:#b9b5be;--red:#ff6854;--cyan:#ffda8a;--yellow:#ffda8a}
+body{background:radial-gradient(ellipse 500px 440px at 50% 0,#372023,transparent),var(--bg);min-height:100svh;color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:456px;margin:auto}
+.logo{padding:clamp(12px,4vh,42px) 0 14px}
+.logo svg{display:block;width:100%}
+.screen,.role-box,.err,.t-exp{display:none}
+.screen.active{display:block}
+.screen.active,.player-tag,.role-box{animation:appear .22s ease-out}
+@keyframes appear{from{opacity:0;transform:translateY(6px)}}
+.card,.pass-card,.result-card{background:var(--panel);border:1px solid var(--border);border-radius:20px;padding:20px;margin-bottom:14px;box-shadow:0 6px 20px #0001}
+.label,summary{font-size:17px;font-weight:680;letter-spacing:-.4px;display:flex;align-items:center;gap:10px}
+.label svg,summary svg,.btn svg,.reveal-area svg{height:21px;width:21px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.label svg,summary svg{color:var(--red)}
+.label small,summary small{margin-left:auto;color:var(--muted);font-size:13px;font-weight:500;letter-spacing:0}
+input,button{font:inherit;color:inherit;min-width:0;border-radius:12px;border:1px solid var(--border);background:#2d2c34;appearance:none}
+button,summary{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{min-height:44px;font-weight:650;transition:transform .13s,background .13s}
+button:active{transform:scale(.96)}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+input[type=text]{background:var(--bg);padding:13px;width:100%;height:50px}
+input::placeholder{color:#aaa5b0}
+.add-row,.counter-row,.tctrl,.split{display:flex;align-items:center;gap:8px}
+.add-row{margin-top:15px}
+.btn-c{flex:none;background:var(--text);color:var(--bg);padding:0 15px;height:50px}
+.players-grid{display:flex;flex-wrap:wrap;gap:7px}
+.players-grid:not(:empty){margin-top:14px}
+.player-tag{display:flex;align-items:center;padding-left:12px;background:#383640;border-radius:25px;max-width:100%;font-size:15px}
+.rm{background:none;border:none;min-height:36px;width:36px;font-size:20px;color:var(--muted)}
+.err,.t-exp{color:#ff9085;margin-top:12px;font-size:14px}
+.split{justify-content:space-between;padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid var(--border)}
+.counter-row{gap:2px}
+.cbtn{width:44px;font-size:23px}
+#imposter-count{width:34px;font-size:19px;text-align:center;background:none;border:none;font-weight:bold;appearance:textfield}
+#imposter-count::-webkit-inner-spin-button{appearance:none}
+.timer-presets{display:grid;grid-template-columns:1.25fr repeat(4,1fr);gap:6px;margin-top:14px}
+.tpreset{font-size:14px;white-space:nowrap}
+.tpreset.active{color:var(--cyan);border-color:#ffda8a90;background:#41372e}
+details{margin-top:18px;border-top:1px solid var(--border);padding-top:18px}
+summary{list-style:none;min-height:32px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"";width:7px;height:7px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 3px 0 1px}
+details[open] summary:after{transform:rotate(225deg);margin-top:4px}
+#custom-word{margin-top:12px}
+.btn,.reveal-area{width:100%;display:flex;justify-content:center;gap:12px;align-items:center;min-height:58px;border-radius:16px;font-size:18px;font-weight:750;letter-spacing:-.4px;background:var(--red);color:#211112;border:0}
+.btn-g{color:var(--muted);font-size:15px;background:transparent}
+.pass-card,.result-card,.intro,#timer-card{text-align:center;padding:28px 20px}
+.pass-dots{display:flex;justify-content:center;gap:5px;margin-bottom:36px}
+.dot{height:5px;width:22px;border-radius:4px;background:#43404a}
+.dot.cur{background:var(--red)}.dot.done{background:var(--text)}
+.pass-sub,.intro .label,.lbl,.rbadge{display:block;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:bold;color:var(--muted)}
+.pname,.rword,.res-title{font-weight:850;letter-spacing:-1.5px;line-height:1.08;font-size:clamp(32px,9vw,48px);margin:10px 0}
+.pname,.rword,.res-title,.val,.vbtn,.player-tag span,.res-sub{overflow-wrap:anywhere}
+.reveal-area,.role-box{margin-top:30px}
+.reveal-area{background:repeating-linear-gradient(125deg,#ff6854 0 8px,#ff735e 8px 10px);min-height:185px}
+.reveal-area svg{display:block;margin:0 auto 10px;width:42px;height:42px}
+.role-box{padding-top:24px;border-top:1px dashed #57535f}
+.rbadge,.c,#starter{color:var(--cyan)}.imp,.r{color:var(--red)}
+.rhint,.res-sub,.intro p,.note{font-size:15px;color:var(--muted);margin-top:8px}
+.vote-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:18px}
+.vbtn{padding:12px 6px}
+.t-ring{position:relative;width:140px;margin:10px auto}
+.t-ring svg{display:block;transform:rotate(-90deg)}
+.tbg,.tarc{fill:none;stroke:var(--border);stroke-width:6}
+.tarc{stroke:var(--cyan);stroke-linecap:round}.danger{stroke:var(--red)}
+.tnum{position:absolute;inset:0;display:grid;place-content:center}
+#tdisp{font-size:32px;font-weight:bold;font-variant-numeric:tabular-nums}
+.tnum small{color:var(--muted)}
+.tctrl button{flex:1}
+.info-pill{padding:15px 0;border-top:1px dashed #53505b;margin-top:12px}
+.val{font-size:24px;font-weight:750;margin-top:6px}
+.res-emoji{display:none}
+.res-sub{margin-bottom:26px}
+@media(max-width:370px){.card{padding:15px}.label,summary{font-size:15px;gap:6px}.tpreset{font-size:12px}.timer-presets{gap:4px}.btn-c{padding:0 10px}.cbtn{width:39px}.split .label svg{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><main class="wrap">
+<h1 class="logo" aria-label="Imposter">
+<svg viewBox="0 0 420 136" aria-hidden="true">
+ <defs><clipPath id="moon"><circle cx="350" cy="70" r="62"/></clipPath></defs>
+ <g clip-path="url(#moon)">
+ <circle cx="350" cy="70" r="62" fill="#ff6854"/>
+ <path stroke="#ffad71" stroke-width="3" d="M287 26h130M287 36h130M287 46h130M287 56h130M287 66h130M287 76h130M287 86h130M287 96h130"/>
+ <path fill="#121116" d="M284 140l16-28 35-12-24-14 24 2-7-27 49-6-3 33 26-8-22 21 38 19v22Z"/>
+ <path fill="#fff5e2" d="M336 69l13 4q-8 8-13-4m31-4-13 7q11 6 13-7"/>
+ <path fill="#ff6854" d="M325 93l24 22-6-14zm61-5-23 25 4-13z"/>
+ <g transform="rotate(-7 350 58)">
+ <path fill="#121116" d="M297 60l28-9 8-26q2-5 8-3l15 5 12-2q5-1 7 4l6 22 26 8q-37 10-110 1"/>
+ <path fill="#ffda8a" d="M326 46q24 5 53 0l2 5q-23 5-56 0Z"/>
+ </g></g>
+ <g fill="#fff5e2" transform="translate(9 40) skewX(-6) scale(.98 1.07)" fill-rule="evenodd">
+ <path d="M0 0h12v56H0zM16 0h15l5 26 5-26h15v56H45V25l-6 31h-6l-6-31v31H16zM60 0h19q12 0 12 12v13q0 12-12 12h-7v19H60zm12 10v17h4q3 0 3-4V14q0-4-3-4z"/>
+ <path id="o" d="M94 14Q94-1 110-1t16 15v28q0 15-16 15T94 42zm12 0v28q0 5 4 5t4-5V14q0-5-4-5t-4 5"/>
+ <path d="M160 18h-12v-5q0-4-4-4t-3 6q0 3 10 10 10 7 10 16 0 16-16 16t-16-15v-5h12v6q0 4 4 4t4-5q0-4-10-11-10-7-10-16 0-16 16-16 15 0 15 14zM163 0h32v11h-10v45h-12V11h-10zM198 0h27v11h-15v11h13v10h-13v13h15v11h-27zM229 0h19q13 0 13 13v8q0 9-6 11l8 24h-13l-6-21h-3v21h-12zm12 10v15h4q4 0 4-4v-7q0-4-4-4z"/>
+ </g>
+ <path stroke="#ff6854" stroke-width="2" d="M4 114h248"/>
+ <path fill="#ffda8a" d="M275 17l2 9 9 2-9 2-2 9-2-9-9-2 9-2zM405 5l1 6 6 1-6 1-1 6-1-6-6-1 6-1z"/>
+</svg></h1>
 
-/* HEADER */
-.logo{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:6px;padding-top:8px;}
-.logo-icon{width:44px;height:44px;border-radius:50%;background:var(--red);
-display:flex;align-items:center;justify-content:center;font-size:1.3rem;
-box-shadow:0 0 24px rgba(255,59,92,.5);flex-shrink:0;}
-.logo h1{font-family:‘Syne’,sans-serif;font-size:clamp(2rem,9vw,3rem);font-weight:800;
-letter-spacing:-1px;background:linear-gradient(135deg,#fff 30%,rgba(255,255,255,.5));
--webkit-background-clip:text;-webkit-text-fill-color:transparent;}
-.tagline{text-align:center;font-size:.6rem;letter-spacing:.35em;color:var(--muted);
-text-transform:uppercase;margin-bottom:36px;}
-
-/* SCREENS */
-.screen{display:none;width:100%;animation:fadeUp .3s ease both;}
-.screen.active{display:block;}
-@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-
-/* CARD */
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-padding:24px;margin-bottom:14px;position:relative;overflow:hidden;}
-.ca{position:absolute;top:0;left:0;right:0;height:3px;}
-.ca.r{background:linear-gradient(90deg,var(--red),#ff7096);}
-.ca.c{background:linear-gradient(90deg,var(--cyan),#60ffe0);}
-.ca.y{background:linear-gradient(90deg,var(--yellow),#ffe599);}
-
-.label{font-size:.58rem;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;margin-bottom:10px;display:block;}
-
-/* INPUTS */
-input[type=text],input[type=number]{width:100%;background:var(--surface2);
-border:1px solid var(--border);color:var(--text);font-family:‘DM Mono’,monospace;
-font-size:.9rem;padding:13px 15px;outline:none;border-radius:8px;
-transition:border-color .2s,box-shadow .2s;}
-input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(39,245,192,.1);}
-.input-group{margin-bottom:20px;}
-
-/* PLAYER TAGS */
-.players-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
-.player-tag{background:var(--surface2);border:1px solid var(--border);
-padding:8px 14px;border-radius:30px;display:flex;align-items:center;gap:8px;
-font-size:.78rem;animation:fadeUp .25s ease;transition:border-color .2s;}
-.player-tag:hover{border-color:var(--muted);}
-.rm{color:var(--muted);cursor:pointer;font-size:.9rem;line-height:1;
-transition:color .2s;border:none;background:none;padding:0;font-family:inherit;}
-.rm:hover{color:var(--red);}
-.add-row{display:flex;gap:8px;margin-top:10px;}
-.add-row input{flex:1;}
-
-/* COUNTER */
-.counter-row{display:flex;align-items:center;gap:10px;}
-.counter-row input{width:72px;text-align:center;}
-.cbtn{width:42px;height:42px;background:var(--surface2);border:1px solid var(--border);
-color:var(--text);font-size:1.3rem;cursor:pointer;border-radius:8px;
-transition:all .2s;display:flex;align-items:center;justify-content:center;font-family:inherit;}
-.cbtn:hover{border-color:var(--cyan);color:var(--cyan);}
-
-/* TIMER PRESETS */
-.timer-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
-.tpreset{padding:8px 14px;border-radius:30px;border:1px solid var(--border);
-background:var(--surface2);color:var(--muted);font-family:‘DM Mono’,monospace;
-font-size:.78rem;cursor:pointer;transition:all .2s;}
-.tpreset:hover,.tpreset.active{border-color:var(--cyan);color:var(--cyan);background:rgba(39,245,192,.07);}
-.tpreset.nop:hover,.tpreset.nop.active{border-color:var(--muted);color:var(--text);background:var(--surface2);}
-
-/* BUTTONS */
-.btn{font-family:‘Syne’,sans-serif;font-weight:700;letter-spacing:.05em;font-size:1rem;
-padding:14px 24px;border:none;cursor:pointer;border-radius:10px;
-transition:all .18s;text-transform:uppercase;width:100%;}
-.btn-r{background:var(--red);color:#fff;margin-top:6px;
-box-shadow:0 4px 24px rgba(255,59,92,.3);}
-.btn-r:hover{background:#ff5472;box-shadow:0 6px 32px rgba(255,59,92,.5);transform:translateY(-1px);}
-.btn-r:active{transform:none;}
-.btn-c{background:var(--cyan);color:#07080d;flex-shrink:0;width:auto;
-padding:13px 18px;font-size:.85rem;border-radius:8px;border:none;cursor:pointer;
-font-family:‘Syne’,sans-serif;font-weight:700;transition:all .18s;text-transform:uppercase;}
-.btn-c:hover{opacity:.85;}
-.btn-g{background:transparent;border:1px solid var(--border);color:var(--muted);
-margin-top:8px;font-size:.85rem;}
-.btn-g:hover{border-color:var(--muted);color:var(--text);}
-.err{color:var(--red);font-size:.65rem;letter-spacing:.15em;margin-top:6px;display:none;}
-
-/* PASS SCREEN */
-.pass-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-padding:36px 28px;text-align:center;position:relative;overflow:hidden;}
-.pass-dots{display:flex;justify-content:center;gap:7px;margin-bottom:28px;}
-.dot{height:4px;border-radius:2px;background:var(--border);transition:all .3s;flex:0 0 20px;}
-.dot.done{background:var(--cyan);opacity:.5;}
-.dot.cur{background:var(--cyan);box-shadow:0 0 8px var(--cyan);}
-.pname{font-family:‘Syne’,sans-serif;font-weight:800;
-font-size:clamp(2.2rem,9vw,3.5rem);letter-spacing:-1px;color:var(--cyan);
-margin-bottom:4px;line-height:1.1;}
-.pass-sub{font-size:.6rem;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;margin-bottom:28px;}
-.reveal-area{border:2px dashed var(--border);border-radius:10px;padding:24px 16px;
-cursor:pointer;transition:all .25s;color:var(--muted);font-size:.8rem;
-letter-spacing:.15em;text-transform:uppercase;background:none;width:100%;font-family:inherit;}
-.reveal-area:hover{border-color:var(--red);color:var(--red);}
-.role-box{display:none;padding-top:20px;}
-.rbadge{display:inline-flex;align-items:center;gap:6px;font-size:.62rem;
-letter-spacing:.3em;padding:5px 14px;border-radius:30px;margin-bottom:18px;}
-.rbadge.imp{background:rgba(255,59,92,.12);color:var(--red);border:1px solid rgba(255,59,92,.25);}
-.rbadge.cit{background:rgba(39,245,192,.1);color:var(--cyan);border:1px solid rgba(39,245,192,.2);}
-.rword{font-family:‘Syne’,sans-serif;font-weight:800;
-font-size:clamp(2rem,9vw,3rem);letter-spacing:-1px;margin-bottom:10px;}
-.rword.iw{color:var(--muted);font-style:italic;font-size:1.8rem;}
-.rhint{font-size:.68rem;color:var(--muted);line-height:1.9;letter-spacing:.05em;}
-
-/* TIMER WIDGET */
-.timer-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:20px;}
-.t-ring{position:relative;width:140px;height:140px;margin:0 auto 14px;}
-.t-ring svg{transform:rotate(-90deg);}
-.tbg{fill:none;stroke:var(--border);stroke-width:6;}
-.tarc{fill:none;stroke:var(--cyan);stroke-width:6;stroke-linecap:round;
-transition:stroke-dashoffset .9s linear,stroke .5s;}
-.tarc.warn{stroke:var(--yellow);}
-.tarc.danger{stroke:var(--red);animation:pring .6s ease infinite alternate;}
-@keyframes pring{from{opacity:1}to{opacity:.4}}
-.tnum{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
-.tnum span{font-family:‘Syne’,sans-serif;font-weight:800;font-size:2.4rem;line-height:1;letter-spacing:-2px;}
-.tnum small{font-size:.55rem;letter-spacing:.25em;color:var(--muted);text-transform:uppercase;margin-top:2px;}
-.tctrl{display:flex;gap:10px;margin-top:4px;}
-.tcbtn{padding:9px 18px;border-radius:8px;border:1px solid var(--border);
-background:var(--surface2);color:var(--text);font-family:‘DM Mono’,monospace;
-font-size:.8rem;cursor:pointer;transition:all .2s;letter-spacing:.1em;}
-.tcbtn:hover{border-color:var(--cyan);color:var(--cyan);}
-.tcbtn.paused{border-color:var(--yellow);color:var(--yellow);}
-.t-exp{display:none;font-family:‘Syne’,sans-serif;font-weight:800;font-size:1.1rem;
-color:var(--red);letter-spacing:.05em;margin-top:10px;animation:blink 1s step-end infinite;}
-@keyframes blink{50%{opacity:0}}
-
-/* GAME */
-.gplayers{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
-.gchip{padding:7px 14px;border-radius:30px;font-size:.75rem;border:1px solid var(--border);background:var(--surface2);}
-.vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
-.vbtn{background:var(--surface2);border:1px solid var(--border);color:var(--text);
-font-family:‘DM Mono’,monospace;font-size:.8rem;padding:13px 10px;
-cursor:pointer;border-radius:8px;transition:all .2s;text-align:center;}
-.vbtn:hover{border-color:var(--red);color:var(--red);background:rgba(255,59,92,.06);}
-
-/* RESULT */
-.result-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
-padding:36px 28px;text-align:center;position:relative;overflow:hidden;}
-.res-emoji{font-size:3.5rem;margin-bottom:10px;display:block;}
-.res-title{font-family:‘Syne’,sans-serif;font-weight:800;
-font-size:clamp(2.2rem,10vw,4rem);letter-spacing:-1px;margin-bottom:6px;}
-.res-sub{font-size:.65rem;letter-spacing:.25em;color:var(--muted);text-transform:uppercase;margin-bottom:24px;}
-.info-pill{background:var(--surface2);border:1px solid var(--border);border-radius:10px;
-padding:18px 20px;margin-bottom:12px;text-align:left;}
-.info-pill .lbl{font-size:.58rem;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;margin-bottom:6px;}
-.info-pill .val{font-family:‘Syne’,sans-serif;font-weight:700;font-size:1.6rem;letter-spacing:-.5px;}
-.info-pill .val.r{color:var(--red);}
-.info-pill .val.c{color:var(--cyan);}
-.pname,.rword,.vbtn,.val,.player-tag{overflow-wrap:anywhere}
-</style>
-
-</head>
-<body>
-<div class="glow-r"></div>
-<div class="glow-c"></div>
-<div class="wrap">
-
-  <div class="logo">
-    <div class="logo-icon">🕵️</div>
-    <h1>IMPOSTER</h1>
-  </div>
-  <p class="tagline">igra otkrivanja · srpska verzija</p>
-
-  <!-- SETUP -->
 
   <div class="screen active" id="screen-setup">
     <div class="card">
-      <div class="ca c"></div>
-      <span class="label">Igrači (min. 3, max. 14)</span>
+      
+      <span class="label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M1 21v-2a7 6 0 0 1 14 0v2M16 4a4 4 0 0 1 0 7m2 3q5 1 4 7"/></svg>Igrači <small id="count">3–14 igrača</small></span>
       <div id="players-grid" class="players-grid"></div>
       <div class="add-row">
-        <input type="text" id="player-input" placeholder="Ime igrača..." maxlength="18" autocomplete="off">
+        <input type="text" id="player-input" aria-label="Ime igrača" placeholder="Ime igrača" enterkeyhint="done" maxlength="18" autocomplete="off">
         <button class="btn-c" onclick="addPlayer()">+ Dodaj</button>
       </div>
-      <p class="err" id="err-players">Potrebno minimum 3 igrača!</p>
+      <p class="err" id="err-players">Dodaj bar tri igrača.</p>
     </div>
-<div class="card">
-  <div class="ca r"></div>
-  <span class="label">Broj impostera</span>
+<div class="card"><div class="split"><span class="label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Imposteri</span>
   <div class="counter-row">
-    <button class="cbtn" onclick="changeImposters(-1)">−</button>
-    <input type="number" id="imposter-count" value="1" min="1" readonly>
-    <button class="cbtn" onclick="changeImposters(1)">+</button>
+    <button class="cbtn" aria-label="Manje impostera" onclick="changeImposters(-1)">−</button>
+    <input type="number" aria-label="Broj impostera" id="imposter-count" value="1" min="1" readonly>
+    <button class="cbtn" aria-label="Više impostera" onclick="changeImposters(1)">+</button>
   </div>
-</div>
-
-<div class="card">
-  <div class="ca y"></div>
-  <span class="label">Trajanje rasprave</span>
+</div><span class="label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14a8 8 0 1 1-16 0 8 8 0 1 1 16 0M10 2h4m-2 4V2m6 6 2-2m-8 8 3-4"/></svg>Tajmer</span>
   <div class="timer-presets">
-    <button class="tpreset nop active" onclick="selectTimer(this,0)">Bez tajmera</button>
+    <button class="tpreset nop active" onclick="selectTimer(this,0)">Bez</button>
     <button class="tpreset" onclick="selectTimer(this,60)">1 min</button>
     <button class="tpreset" onclick="selectTimer(this,120)">2 min</button>
     <button class="tpreset" onclick="selectTimer(this,180)">3 min</button>
     <button class="tpreset" onclick="selectTimer(this,300)">5 min</button>
   </div>
+<details id="custom"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16 17 3l4 4-13 13-5 1zM14 6l4 4"/></svg>Svoj pojam <small id="mode">Nasumično</small></summary>
+  <input type="text" id="custom-word" placeholder="Prazno za nasumičan izbor" maxlength="30" aria-label="Svoj pojam" autocomplete="off"></details>
 </div>
 
-<div class="card">
-  <div class="ca c"></div>
-  <span class="label">Tvoj pojam (ostavi prazno za nasumičan izbor)</span>
-  <input type="text" id="custom-word" placeholder="npr. Svadba, Mamurluk, Prvi dejt..." maxlength="30" autocomplete="off">
-</div>
-
-<button class="btn btn-r" onclick="startGame()">🎮 Počni igru</button>
+<button class="btn btn-r" onclick="startGame()">Počni igru <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
   </div>
 
   <!-- PASS -->
 
   <div class="screen" id="screen-pass">
     <div class="pass-card">
-      <div class="ca c"></div>
+      
       <div class="pass-dots" id="pass-dots"></div>
-      <p class="pass-sub">prosledi uređaj sledećem igraču</p>
+      <p class="pass-sub">Telefon preuzima</p>
       <div class="pname" id="pass-pname"></div>
-      <p class="pass-sub" style="margin-bottom:24px;">pritisni da otkriješ svoju ulogu</p>
-      <button class="reveal-area" id="reveal-btn" onclick="revealRole()">👁&nbsp;&nbsp;OTKRIJ ULOGU</button>
+      
+      <button class="reveal-area" id="reveal-btn" onclick="revealRole()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0"/></svg>Otkrij ulogu</button>
       <div class="role-box" id="role-box">
         <div id="rbadge" class="rbadge"></div>
         <div id="rword" class="rword"></div>
@@ -257,14 +159,14 @@ padding:18px 20px;margin-bottom:12px;text-align:left;}
   <!-- GAME -->
 
   <div class="screen" id="screen-game">
-<div class="card" style="text-align:center" aria-live="polite">
-  <div class="ca c"></div>
+<div class="card intro" aria-live="polite">
+  
   <span class="label" style="color:var(--text)">Kreće</span>
   <div class="pname" id="starter"></div>
-  <p style="font-size:.8rem;margin-top:12px">Svako daje po jednu asocijaciju.</p>
+  <p >Svako daje po jednu asocijaciju.</p>
 </div>
 <div class="card" id="timer-card" style="display:none;">
-  <div class="ca y"></div>
+  
   <span class="label" style="text-align:center;display:block;">Vreme za raspravu</span>
   <div class="timer-wrap">
     <div class="t-ring">
@@ -281,18 +183,15 @@ padding:18px 20px;margin-bottom:12px;text-align:left;}
       <button class="tcbtn" id="pause-btn" onclick="togglePause()">⏸ Pauza</button>
       <button class="tcbtn" onclick="resetTimer()">↺ Reset</button>
     </div>
-    <p class="t-exp" id="t-exp">⏰ VREME ISTEKLO!</p>
+    <p class="t-exp" id="t-exp">Vreme je isteklo!</p>
   </div>
 </div>
 
 
 
 <div class="card">
-  <div class="ca r"></div>
-  <span class="label">Glasanje — ko je imposter?</span>
-  <p style="font-size:.72rem;color:var(--muted);line-height:1.8;margin-top:4px;">
-    Razgovarajte, pitajte, posumnjajte...<br>Zatim izaberite ko je imposter.
-  </p>
+  
+  <span class="label">Ko je imposter?</span><p class="note">Dogovorite se pa izaberite jedno ime.</p>
   <div class="vote-grid" id="vote-grid"></div>
 </div>
 
@@ -315,12 +214,11 @@ padding:18px 20px;margin-bottom:12px;text-align:left;}
         <div class="lbl">Imposter</div>
         <div class="val r" id="res-imposter"></div>
       </div>
-      <button class="btn btn-r" style="margin-top:16px;" onclick="resetGame()">↺ Igraj ponovo</button>
+      <button class="btn btn-r" style="margin-top:16px;" onclick="resetGame()">Igraj ponovo</button>
     </div>
   </div>
 
-</div>
-
+</main>
 <script>
 const WORDS=[
   "Svadba", "Slava", "Matura", "Prvi dejt", "Raskid",
@@ -397,7 +295,12 @@ let timerSec=0,timerTotal=0,timerInterval=null,timerPaused=false;
 const $=id=>document.getElementById(id);
 function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0);}
 
+$('custom-word').addEventListener('input',()=>{
+  $('mode').textContent=$('custom-word').value.trim()?'Upisano':'Nasumično';
+});
 function renderPlayers(){
+  $('count').textContent=players.length?players.length+' / 14':'3–14 igrača';
+  if(players.length>=3)$('err-players').style.display='none';
   const g=$('players-grid');g.innerHTML='';
   players.forEach((p,i)=>{
     const d=document.createElement('div');d.className='player-tag';
@@ -449,14 +352,14 @@ function revealRole(){
   const p=players[passIndex],isImp=roles[p]==='imposter';
   $('reveal-btn').style.display='none';
   const b=$('rbadge');b.className='rbadge '+(isImp?'imp':'cit');
-  b.textContent=isImp?'☠ IMPOSTER':'TVOJ POJAM';
+  b.textContent=isImp?'IMPOSTER':'TVOJ POJAM';
   const rw=$('rword');rw.className='rword'+(isImp?' iw':'');
-  rw.textContent=isImp?'???':gameWord;
+  rw.textContent=isImp?'Blefiraj!':gameWord;
   rw.style.color=isImp?'var(--muted)':'var(--cyan)';
   $('rhint').textContent=isImp
-    ?'Blefiraj i pokušaj da pogodiš pojam.'
+    ?'Slušaj ostale i pokušaj da pogodiš pojam.'
     :'Daj asocijaciju, ali ne otkrivaj pojam.';
-  $('next-btn').textContent=passIndex<players.length-1?'Sledeći igrač →':'🎮 Počni raspravu!';
+  $('next-btn').textContent=passIndex<players.length-1?'Sledeći igrač →':'Ko kreće? →';
   $('role-box').style.display='block';
 }
 function nextPlayer(){
@@ -493,7 +396,7 @@ function updateTimer(){
   const pct=timerTotal>0?timerSec/timerTotal:1;
   const arc=$('tarc');
   arc.style.strokeDashoffset=CIRC*(1-pct);
-  arc.className='tarc'+(pct<=.2?' danger':pct<=.4?' warn':'');
+  arc.setAttribute('class',pct<=.2?'tarc danger':'tarc');
 }
 function startTimerLoop(){
   timerInterval=setInterval(()=>{
@@ -526,15 +429,15 @@ function endGame(voted){
   $('res-imposter').textContent=imposters.join(', ');
   const acc=$('res-accent'),ttl=$('res-title');
   if(voted===null){
-    $('res-emoji').textContent='🔍';ttl.textContent='OTKRIVENO';
+    $('res-emoji').textContent='🔍';ttl.textContent='Kraj runde';
     ttl.style.color='var(--cyan)';$('res-sub').textContent='Igra završena bez glasanja';
     acc.className='ca c';
   } else if(imposters.includes(voted)){
-    $('res-emoji').textContent='🎉';ttl.textContent='POBEDA!';
-    ttl.style.color='var(--cyan)';$('res-sub').textContent='Pogodili ste ko je imposter!';
+    $('res-emoji').textContent='🎉';ttl.textContent='Pogodili ste!';
+    ttl.style.color='var(--cyan)';$('res-sub').textContent='Otkrili ste impostera.';
     acc.className='ca c';
   } else {
-    $('res-emoji').textContent='💀';ttl.textContent='IMPOSTER POBEDIO';
+    $('res-emoji').textContent='💀';ttl.textContent='Imposter pobeđuje';
     ttl.style.color='var(--red)';
     $('res-sub').textContent=`${voted} nije imposter.`;
     acc.className='ca r';
@@ -544,7 +447,7 @@ function endGame(voted){
 
 function resetGame(){
   stopTimer();gameWord='';roles={};passIndex=0;
-  $('custom-word').value='';renderPlayers();showScreen('screen-setup');
+  $('custom-word').value='';$('custom').open=false;$('mode').textContent='Nasumično';renderPlayers();showScreen('screen-setup');
 }
 
 renderPlayers();

@@ -176,6 +176,7 @@ padding:18px 20px;margin-bottom:12px;text-align:left;}
 .info-pill .val{font-family:‘Syne’,sans-serif;font-weight:700;font-size:1.6rem;letter-spacing:-.5px;}
 .info-pill .val.r{color:var(--red);}
 .info-pill .val.c{color:var(--cyan);}
+.pname,.rword,.vbtn,.val,.player-tag{overflow-wrap:anywhere}
 </style>
 
 </head>
@@ -227,8 +228,8 @@ padding:18px 20px;margin-bottom:12px;text-align:left;}
 
 <div class="card">
   <div class="ca c"></div>
-  <span class="label">Pojam (prazno = random)</span>
-  <input type="text" id="custom-word" placeholder="npr. Burek, Kalemegdan, Zmaj..." maxlength="30" autocomplete="off">
+  <span class="label">Tvoj pojam (ostavi prazno za nasumičan izbor)</span>
+  <input type="text" id="custom-word" placeholder="npr. Svadba, Mamurluk, Prvi dejt..." maxlength="30" autocomplete="off">
 </div>
 
 <button class="btn btn-r" onclick="startGame()">🎮 Počni igru</button>
@@ -256,6 +257,12 @@ padding:18px 20px;margin-bottom:12px;text-align:left;}
   <!-- GAME -->
 
   <div class="screen" id="screen-game">
+<div class="card" style="text-align:center" aria-live="polite">
+  <div class="ca c"></div>
+  <span class="label" style="color:var(--text)">Kreće</span>
+  <div class="pname" id="starter"></div>
+  <p style="font-size:.8rem;margin-top:12px">Svako daje po jednu asocijaciju.</p>
+</div>
 <div class="card" id="timer-card" style="display:none;">
   <div class="ca y"></div>
   <span class="label" style="text-align:center;display:block;">Vreme za raspravu</span>
@@ -278,11 +285,7 @@ padding:18px 20px;margin-bottom:12px;text-align:left;}
   </div>
 </div>
 
-<div class="card">
-  <div class="ca c"></div>
-  <span class="label">Igrači</span>
-  <div class="gplayers" id="gplayers"></div>
-</div>
+
 
 <div class="card">
   <div class="ca r"></div>
@@ -320,41 +323,86 @@ padding:18px 20px;margin-bottom:12px;text-align:left;}
 
 <script>
 const WORDS=[
-  "Kengur","Delfin","Hobotnica","Krokodil","Pingvin","Labud","Tarantula","Kolibrić",
-  "Flamingo","Orangutan","Kameleon","Platipus","Jež","Lenjivac","Tapir","Raža",
-  "Morž","Tukan","Geko","Piranja","Kondor","Noj","Alpaka","Lemur","Jelen","Medved",
-  "Sova","Lisica","Vuk","Šišmiš","Paun","Roda","Škorpija","Bison","Gepard",
-  "Pizza","Sendvič","Burek","Ćevapi","Sarma","Pljeskavica","Gibanica","Palačinka",
-  "Kifla","Tulumba","Baklava","Ajvar","Prebranac","Pasulj","Rakija","Krofna",
-  "Štrudla","Lepinja","Popara","Čorba","Karamela","Sladoled","Čokolada","Pita",
-  "Vulkan","Glečer","Tornado","Svemir","Džungla","Pustinja","Gejzir","Krater",
-  "Stalaktit","Koralj","Ajsberg","Monsun","Fjord","Laguna","Klanac","Morava",
-  "Dunav","Kopaonik","Tara","Đerdap","Aurora","Cunami","Meteor","Peščara",
-  "Teleskop","Kompas","Bumerang","Kaleidoskop","Semafor","Tramvaj","Balon",
-  "Zepelin","Satelit","Rendgen","Magnet","Pergament","Sablja","Harpun","Katapult",
-  "Metronom","Akordeon","Mandolina","Klavir","Bubanj","Harmonika","Violina","Truba",
-  "Lokomotiva","Podmornica","Periskop","Vrtuljak","Megafon","Dalekozor","Saksofon",
-  "Iglú","Labirint","Akvarijum","Fontana","Tvrđava","Manastir","Luster",
-  "Fenjer","Vatromet","Karavan","Hamam","Česma","Kula","Most","Mehana","Bazar",
-  "Mumija","Vilenjak","Džoker","Pirat","Patuljak","Vampir","Zmaj","Sfinga",
-  "Kentaur","Sirena","Gladijator","Astronaut","Ronilac","Akrobata","Žongler",
-  "Mađioničar","Šaman","Detektiv","Fakir","Nindža","Samuraj","Viking","Faraon",
-  "Slava","Gusle","Šajkača","Opanci","Tamburica","Kolo","Kalemegdan",
-  "Skadarlija","Vojvodina","Čobanin","Vodenica","Zadruga", "Čačak",
-  "Šumadija","Zlatibor","Užice","Niš","Subotica","Novi Sad","Studenica"
+  "Svadba", "Slava", "Matura", "Prvi dejt", "Raskid",
+  "Medeni mesec", "Prosidba", "Krštenje", "Rođendan", "Doček Nove godine",
+  "Devojačko veče", "Momačko veče", "Maskenbal", "Kućna žurka", "After",
+  "Karaoke", "Festival", "Koncert", "Vašar", "Ekskurzija",
+  "Kafana", "Splav", "Pekara", "Trafika", "Pijaca",
+  "Buvljak", "Teretana", "Frizerski salon", "Autoperionica", "Benzinska pumpa",
+  "Kladionica", "Igraonica", "Tržni centar", "Bioskop", "Luna park",
+  "Akva park", "Zoološki vrt", "Bazen", "Sauna", "Hotel",
+  "Plaža", "Kampovanje", "Skijanje", "Pecanje", "Izlet",
+  "Šator", "Apartman", "Švedski sto", "Pasoš", "Kofer",
+  "Carina", "Aerodrom", "Taksi", "Noćni autobus", "Tramvaj",
+  "Kontrola karata", "Parking", "Kružni tok", "Gužva u saobraćaju", "Šlep služba",
+  "Burek", "Pljeskavica", "Ćevapi", "Sarma", "Ajvar",
+  "Praseće pečenje", "Kiseli kupus", "Pečena paprika", "Giros", "Pica",
+  "Suši", "Palačinke", "Kokice", "Sladoled", "Lubenica",
+  "Plazma", "Smoki", "Domaća kafa", "Rakija", "Točeno pivo",
+  "Daljinski", "Punjač", "Slušalice", "Alarm", "Produžni kabl",
+  "Fen", "Pegla", "Usisivač", "Veš-mašina", "Frižider",
+  "Bojler", "Klima", "Tuš", "Četkica za zube", "Toalet papir",
+  "Jastuk", "Ćebe", "Ogledalo", "Kauč", "Ključevi",
+  "Lift", "Interfon", "Podrum", "Terasa", "Komšija",
+  "Cimer", "Stanodavac", "Selidba", "Renoviranje", "Nestanak struje",
+  "Bušilica", "Majstor", "Dostava hrane", "Kurir", "Poštar",
+  "Paketomat", "Bankomat", "Kusur", "Bakšiš", "Račun",
+  "Ljubomora", "Simpatija", "Trema", "Blam", "Trač",
+  "Tajna", "Izgovor", "Laž", "Opklada", "Sreća",
+  "Mamurluk", "Hrkanje", "Štucanje", "Kijanje", "Nesanica",
+  "Noćna mora", "Kašnjenje", "Dosada", "Iznenađenje", "Déjà vu",
+  "Kontrolni zadatak", "Puškice", "Veliki odmor", "Domaći zadatak", "Roditeljski sastanak",
+  "Opravdanje", "Ispit", "Diploma", "Vozački ispit", "Razgovor za posao",
+  "Plata", "Otkaz", "Godišnji odmor", "Bolovanje", "Rad od kuće",
+  "Šef", "Grupni čet", "Glasovna poruka", "Snimak ekrana", "Autokorekcija",
+  "Selfi", "Filter", "Lozinka", "Wi-Fi", "Video-poziv",
+  "Reklama", "Rijaliti", "Kviz", "Serija", "Horor film",
+  "Crtani film", "Domaći film", "Influenser", "Paparaci", "Di-džej",
+  "Tamburaši", "Kolo", "Harmonika", "Mikrofon", "Autogram",
+  "Derbi", "Penal", "Sudija", "Navijači", "Trofej",
+  "Olimpijske igre", "Stoni fudbal", "Bilijar", "Pikado", "Kuglanje",
+  "Šah", "Žmurke", "Monopol", "Čoveče, ne ljuti se", "Loto",
+  "Bingo", "Slagalica", "Novak Đoković", "Nikola Jokić", "Deda Mraz",
+  "Kum", "Svekrva", "Tašta", "Bivši dečko", "Redar",
+  "Konobar", "Kuvar", "Zubar", "Vatrogasac", "Policajac",
+  "Fotograf", "Pilot", "Spasilac", "Mađioničar", "Detektiv",
+  "Vampir", "Duh", "Zombi", "Vanzemaljac", "Superheroj",
+  "Tetovaža", "Pirsing", "Parfem", "Šminka", "Perika",
+  "Brkovi", "Naočare za sunce", "Japanke", "Štikle", "Trenerka",
+  "Pidžama", "Kupaći kostim", "Kišobran", "Novčanik", "Burma",
+  "Poklon", "Buket", "Sveća", "Vatromet", "Sneško Belić"
 ];
+
+function shuffle(items){
+  const a=[...items];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+let deck=[],lastWord='',lastStarter='';
+function drawWord(){
+  if(!deck.length){
+    deck=shuffle(WORDS);
+    if(deck[deck.length-1]===lastWord) deck.unshift(deck.pop());
+  }
+  lastWord=deck.pop();
+  return lastWord;
+}
 
 let players=[],impostorCount=1,gameWord='',roles={},passIndex=0;
 let timerSec=0,timerTotal=0,timerInterval=null,timerPaused=false;
 
 const $=id=>document.getElementById(id);
-function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');window.scrollTo(0,0);}
 
 function renderPlayers(){
   const g=$('players-grid');g.innerHTML='';
   players.forEach((p,i)=>{
     const d=document.createElement('div');d.className='player-tag';
-    d.innerHTML=`<span>${p}</span><button class="rm" onclick="removePlayer(${i})">×</button>`;
+    d.innerHTML=`<span></span><button class="rm" onclick="removePlayer(${i})">×</button>`;
+    d.firstChild.textContent=p;
     g.appendChild(d);
   });
 }
@@ -364,7 +412,7 @@ function addPlayer(){
   players.push(name);inp.value='';renderPlayers();inp.focus();
 }
 $('player-input').addEventListener('keydown',e=>{if(e.key==='Enter')addPlayer();});
-function removePlayer(i){players.splice(i,1);renderPlayers();}
+function removePlayer(i){players.splice(i,1);changeImposters(0);renderPlayers();}
 function changeImposters(d){
   let v=parseInt($('imposter-count').value)+d;
   const max=Math.max(1,Math.floor(players.length/3));
@@ -380,9 +428,9 @@ function startGame(){
   $('err-players').style.display='none';
   impostorCount=parseInt($('imposter-count').value);
   const cw=$('custom-word').value.trim();
-  gameWord=cw||WORDS[Math.floor(Math.random()*WORDS.length)];
-  roles={};
-  [...players].sort(()=>Math.random()-.5).forEach((p,i)=>{roles[p]=i<impostorCount?'imposter':'citizen';});
+  gameWord=cw||drawWord();
+  roles=Object.create(null);
+  shuffle(players).forEach((p,i)=>{roles[p]=i<impostorCount?'imposter':'player';});
   passIndex=0;setupPass();showScreen('screen-pass');
 }
 
@@ -401,13 +449,13 @@ function revealRole(){
   const p=players[passIndex],isImp=roles[p]==='imposter';
   $('reveal-btn').style.display='none';
   const b=$('rbadge');b.className='rbadge '+(isImp?'imp':'cit');
-  b.textContent=isImp?'☠ IMPOSTER':'✦ GRAĐANIN';
+  b.textContent=isImp?'☠ IMPOSTER':'TVOJ POJAM';
   const rw=$('rword');rw.className='rword'+(isImp?' iw':'');
   rw.textContent=isImp?'???':gameWord;
   rw.style.color=isImp?'var(--muted)':'var(--cyan)';
   $('rhint').textContent=isImp
-    ?'Ne znaš pojam. Pokušaj da se ne izdaš i blefuj!'
-    :'Ovo je tvoj pojam. Čuvaj ga od impostera!';
+    ?'Blefiraj i pokušaj da pogodiš pojam.'
+    :'Daj asocijaciju, ali ne otkrivaj pojam.';
   $('next-btn').textContent=passIndex<players.length-1?'Sledeći igrač →':'🎮 Počni raspravu!';
   $('role-box').style.display='block';
 }
@@ -418,8 +466,9 @@ function nextPlayer(){
 }
 
 function setupGame(){
-  const gp=$('gplayers');gp.innerHTML='';
-  players.forEach(p=>{const c=document.createElement('div');c.className='gchip';c.textContent=p;gp.appendChild(c);});
+  const candidates=players.filter(p=>p!==lastStarter);
+  lastStarter=candidates[Math.floor(Math.random()*candidates.length)];
+  $('starter').textContent=lastStarter;
   const vg=$('vote-grid');vg.innerHTML='';
   players.forEach(p=>{
     const b=document.createElement('button');b.className='vbtn';b.textContent=p;
@@ -482,12 +531,12 @@ function endGame(voted){
     acc.className='ca c';
   } else if(imposters.includes(voted)){
     $('res-emoji').textContent='🎉';ttl.textContent='POBEDA!';
-    ttl.style.color='var(--cyan)';$('res-sub').textContent='Građani su pronašli impostera!';
+    ttl.style.color='var(--cyan)';$('res-sub').textContent='Pogodili ste ko je imposter!';
     acc.className='ca c';
   } else {
     $('res-emoji').textContent='💀';ttl.textContent='IMPOSTER POBEDIO';
     ttl.style.color='var(--red)';
-    $('res-sub').textContent=`${voted} je eliminisan, ali nije bio imposter`;
+    $('res-sub').textContent=`${voted} nije imposter.`;
     acc.className='ca r';
   }
   showScreen('screen-result');
